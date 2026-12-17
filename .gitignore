@@ -1,0 +1,20 @@
+# Local R workspaces and IDE settings
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+Rplots.pdf
+.DS_Store
+Thumbs.db
+
+# Downloaded GEO data and intermediate objects
+/data/GSE114007_raw_counts.xlsx
+/data/GSE168505_osteoarthritis_matrix.tsv.gz
+/data/GSE255460/
+/data/GSE147529/
+*.rds
+
+# Local annotation workbooks and reanalysis output
+AB42_mouse_TF_identity.xlsx
+KEGG_upregulated.xlsx
+/comparison/
