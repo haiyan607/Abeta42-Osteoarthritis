@@ -47,10 +47,7 @@ gene_ids <- c(
   Bace1  = "ENSMUSG00000032086",
   Mmp3   = "ENSMUSG00000043613",
   Mmp13  = "ENSMUSG00000050578",
-  Ptgs2  = "ENSMUSG00000032487",
-  Col2a1 = "ENSMUSG00000022483",
-  Acan   = "ENSMUSG00000030607",
-  Sox9   = "ENSMUSG00000000567"
+  Ptgs2  = "ENSMUSG00000032487"
 )
 target_genes <- names(gene_ids)
 samples <- c(
@@ -158,9 +155,12 @@ paint <- function(v) {
   ans
 }
 
-# 6. Four-column plot. Keep the reviewed geometry and scale it as a unit.
+# 6. Six genes in four columns. Keep the original row spacing.
 W <- 596
-H <- 584
+plot_top <- 52.75
+ys <- 85.15 + (seq_along(target_genes) - 1) * 54.26875
+plot_bottom <- tail(ys, 1L) + 32.05
+H <- plot_bottom + 32.65
 draw_plot <- function() {
   grid.newpage()
   k <- min(convertWidth(unit(1,"npc"),"bigpts",valueOnly=TRUE)/W,
@@ -181,35 +181,36 @@ draw_plot <- function() {
             gp=gpar(fill=title_fill,col=NA))
   txt(270.25,32.6,"GSE147529",23,face="bold",col="white")
   xs <- c(136,225.75,315.5,405.25)
-  ys <- seq(85.15,519.3,length.out=length(target_genes))
-  div <- (ys[c(3,6)] + ys[c(4,7)]) / 2
+  div <- mean(ys[3:4])
   grid.segments(82,div,458.5,div,default.units="native",
                 gp=gpar(col="#BDBDBD",lty="44",lwd=1.48*k,lineend="butt"))
-  grid.rect(x=270.25,y=302.05,width=376.5,height=498.6,default.units="native",
+  grid.rect(x=270.25,y=(plot_top+plot_bottom)/2,width=376.5,
+            height=plot_bottom-plot_top,default.units="native",
             gp=gpar(fill=NA,col="black",lwd=1.58*k))
   txt(73.8,ys+0.7,target_genes,19.9,face="italic",h=1)
-  txt(xs,567.5,colnames(tpm_matrix),16.6,face="bold")
+  txt(xs,plot_bottom+16.15,colnames(tpm_matrix),16.6,face="bold")
   for (j in seq_along(xs)) {
     dots(xs[j],ys,radii[,j],paint(log2_fc[,j]))
   }
 
   # Plotmath uses a true subscript in both legends.
-  txt(475.5,118,expression("log"[2] * "(TPM+1)"),18,h=0)
+  txt(475.5,64,expression("log"[2] * "(TPM+1)"),18,h=0)
   sizes <- c(1,3,5,7)
-  ysize <- c(149,184,224,268)
+  ysize <- c(87,114,147,186)
   dots(495,ysize,radius_for(sizes),"#B1BDCE")
   txt(526,ysize,as.character(sizes),16,h=0)
 
   # Both Sham columns have log2FC = 0 relative to their own week.
-  center <- 419
-  txt(475.5,center-110.5,expression("log"[2] * "FC"),18,h=0)
-  txt(475.5,center-88.5,"(DMM/Sham)",17.5,h=0)
+  center <- plot_bottom - 67
+  bar_height <- 116
+  txt(475.5,center-100,expression("log"[2] * "FC"),18,h=0)
+  txt(475.5,center-79,"(DMM/Sham)",17.5,h=0)
   n <- 420
   u <- (seq_len(n)-0.5)/n
-  grid.rect(x=483.75,y=center+(0.5-u)*131,width=16,height=131/n+0.32,
+  grid.rect(x=483.75,y=center+(0.5-u)*bar_height,width=16,height=bar_height/n+0.32,
             default.units="native",gp=gpar(fill=paint(bound*(2*u-1)),col=NA))
   ticks <- seq(bound,-bound,by=-1)
-  ty <- center-ticks*131/(2*bound)
+  ty <- center-ticks*bar_height/(2*bound)
   grid.segments(475.75,ty,491.75,ty,default.units="native",
                 gp=gpar(col="#444444",lwd=0.85*k,lty="44"))
   labs <- ifelse(ticks==0,"0",sprintf("%+d",as.integer(ticks)))
